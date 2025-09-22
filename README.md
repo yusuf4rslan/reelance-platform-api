@@ -7,7 +7,7 @@
 ![MongoDB](https://img.shields.io/badge/MongoDB-8.18.0-green.svg)
 ![Docker](https://img.shields.io/badge/Docker-Ready-blue.svg)
 
-**Modern freelance job platform API - Node.js Bootcamp Final Project**
+**Modern freelance job platform API **
 
 </div>
 
