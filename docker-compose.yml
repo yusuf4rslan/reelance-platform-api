@@ -1,0 +1,39 @@
+version: "3.8"
+
+services:
+  # MongoDB veritabanı
+  mongodb:
+    image: mongo:7.0
+    container_name: freelance-mongodb
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: password123
+      MONGO_INITDB_DATABASE: freelance-platform
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - freelance-network
+
+  # API uygulaması
+  api:
+    build: .
+    container_name: freelance-api
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    depends_on:
+      - mongodb
+    networks:
+      - freelance-network
+
+volumes:
+  mongodb_data:
+
+networks:
+  freelance-network:
+    driver: bridge

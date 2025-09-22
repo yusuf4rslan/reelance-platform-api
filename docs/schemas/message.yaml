@@ -1,0 +1,198 @@
+paths:
+  /api/messages:
+    post:
+      summary: Mesaj gönderme
+      tags: [Messages]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SendMessageRequest'
+      responses:
+        '201':
+          description: Mesaj başarıyla gönderildi
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '400':
+          description: Geçersiz veri
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Yetkilendirme hatası
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Sunucu hatası
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/messages/conversations:
+    get:
+      summary: Konuşma listesi
+      tags: [Messages]
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Konuşmalar başarıyla getirildi
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Message'
+        '401':
+          description: Yetkilendirme hatası
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Sunucu hatası
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/messages/{userId}:
+    get:
+      summary: Belirli kullanıcı ile mesajlar
+      tags: [Messages]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: userId
+          required: true
+          schema:
+            type: string
+          description: Kullanıcı ID'si
+      responses:
+        '200':
+          description: Mesajlar başarıyla getirildi
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Message'
+        '401':
+          description: Yetkilendirme hatası
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Sunucu hatası
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/messages/{id}/read:
+    put:
+      summary: Mesajı okundu olarak işaretle
+      tags: [Messages]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+          description: Mesaj ID'si
+      responses:
+        '200':
+          description: Mesaj okundu olarak işaretlendi
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Marked as read
+        '403':
+          description: Sadece alıcı okundu olarak işaretleyebilir
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Mesaj bulunamadı
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Yetkilendirme hatası
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Sunucu hatası
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+    Message:
+      type: object
+      properties:
+        _id:
+          type: string
+          description: Mesaj ID'si
+        sender:
+          type: string
+          description: Gönderen kullanıcı ID'si
+        receiver:
+          type: string
+          description: Alıcı kullanıcı ID'si
+        project:
+          type: string
+          description: Proje ID'si (opsiyonel)
+        content:
+          type: string
+          description: Mesaj içeriği
+        isRead:
+          type: boolean
+          description: Mesaj okundu mu
+        createdAt:
+          type: string
+          format: date-time
+          description: Oluşturulma tarihi
+        updatedAt:
+          type: string
+          format: date-time
+          description: Güncellenme tarihi
+
+    SendMessageRequest:
+      type: object
+      required:
+        - receiver
+        - content
+      properties:
+        receiver:
+          type: string
+          description: Alıcı kullanıcı ID'si
+        content:
+          type: string
+          description: Mesaj içeriği
+        project:
+          type: string
+          description: Proje ID'si (opsiyonel)

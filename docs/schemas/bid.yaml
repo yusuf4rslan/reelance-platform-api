@@ -1,0 +1,413 @@
+paths:
+  /api/bids:
+    post:
+      summary: Teklif oluşturma
+      tags: [Bids]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateBidRequest'
+      responses:
+        '201':
+          description: Teklif başarıyla oluşturuldu
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Bid'
+        '400':
+          description: Geçersiz veri veya proje açık değil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Sadece freelancer'lar teklif verebilir
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Proje bulunamadı
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Yetkilendirme hatası
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Sunucu hatası
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/bids/my-bids:
+    get:
+      summary: Kendi tekliflerini listeleme
+      tags: [Bids]
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Teklifler başarıyla getirildi
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BidWithProject'
+        '401':
+          description: Yetkilendirme hatası
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Sunucu hatası
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/bids/{id}:
+    put:
+      summary: Teklif güncelleme
+      tags: [Bids]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+          description: Teklif ID'si
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateBidRequest'
+      responses:
+        '200':
+          description: Teklif başarıyla güncellendi
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Bid'
+        '400':
+          description: Geçersiz veri veya teklif güncellenemez
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Sadece teklif sahibi güncelleyebilir
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Teklif bulunamadı
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Yetkilendirme hatası
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Sunucu hatası
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    delete:
+      summary: Teklif silme
+      tags: [Bids]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+          description: Teklif ID'si
+      responses:
+        '200':
+          description: Teklif başarıyla silindi
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Bid deleted successfully
+        '400':
+          description: Teklif silinemez
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Sadece teklif sahibi silebilir
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Teklif bulunamadı
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Yetkilendirme hatası
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Sunucu hatası
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/bids/{id}/accept:
+    put:
+      summary: Teklif kabul etme
+      tags: [Bids]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+          description: Teklif ID'si
+      responses:
+        '200':
+          description: Teklif başarıyla kabul edildi
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Bid accepted successfully
+        '400':
+          description: Proje açık değil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Sadece proje sahibi kabul edebilir
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Teklif bulunamadı
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Yetkilendirme hatası
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Sunucu hatası
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/bids/{id}/reject:
+    put:
+      summary: Teklif reddetme
+      tags: [Bids]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+          description: Teklif ID'si
+      responses:
+        '200':
+          description: Teklif başarıyla reddedildi
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Bid rejected successfully
+        '403':
+          description: Sadece proje sahibi reddedebilir
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Teklif bulunamadı
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Yetkilendirme hatası
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Sunucu hatası
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+    Bid:
+      type: object
+      properties:
+        _id:
+          type: string
+          description: Teklif ID'si
+        project:
+          type: string
+          description: Proje ID'si
+        freelancer:
+          type: object
+          properties:
+            _id:
+              type: string
+            name:
+              type: string
+          description: Freelancer bilgileri
+        amount:
+          type: number
+          description: Teklif miktarı
+        message:
+          type: string
+          description: Teklif mesajı
+        deliveryTime:
+          type: string
+          description: Teslim süresi
+        status:
+          type: string
+          enum: [pending, accepted, rejected]
+          description: Teklif durumu
+        createdAt:
+          type: string
+          format: date-time
+          description: Oluşturulma tarihi
+        updatedAt:
+          type: string
+          format: date-time
+          description: Güncellenme tarihi
+
+    BidWithProject:
+      type: object
+      properties:
+        _id:
+          type: string
+          description: Teklif ID'si
+        project:
+          type: object
+          properties:
+            _id:
+              type: string
+            title:
+              type: string
+            status:
+              type: string
+            budget:
+              type: number
+          description: Proje bilgileri
+        freelancer:
+          type: object
+          properties:
+            _id:
+              type: string
+            name:
+              type: string
+          description: Freelancer bilgileri
+        amount:
+          type: number
+          description: Teklif miktarı
+        message:
+          type: string
+          description: Teklif mesajı
+        deliveryTime:
+          type: string
+          description: Teslim süresi
+        status:
+          type: string
+          enum: [pending, accepted, rejected]
+          description: Teklif durumu
+        createdAt:
+          type: string
+          format: date-time
+          description: Oluşturulma tarihi
+
+    CreateBidRequest:
+      type: object
+      required:
+        - projectId
+        - amount
+        - message
+      properties:
+        projectId:
+          type: string
+          description: Proje ID'si
+        amount:
+          type: number
+          minimum: 0
+          description: Teklif miktarı
+        message:
+          type: string
+          description: Teklif mesajı
+        deliveryTime:
+          type: string
+          description: Teslim süresi
+
+    UpdateBidRequest:
+      type: object
+      properties:
+        amount:
+          type: number
+          minimum: 0
+          description: Teklif miktarı
+        message:
+          type: string
+          description: Teklif mesajı
+        deliveryTime:
+          type: string
+          description: Teslim süresi

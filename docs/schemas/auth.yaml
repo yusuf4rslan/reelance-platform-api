@@ -1,0 +1,295 @@
+paths:
+  /api/auth/register:
+    post:
+      summary: Kullanıcı kaydı
+      tags: [Authentication]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: Kullanıcı başarıyla kaydedildi
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '400':
+          description: Geçersiz veri veya email zaten mevcut
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Sunucu hatası
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/auth/login:
+    post:
+      summary: Kullanıcı girişi
+      tags: [Authentication]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Giriş başarılı
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '401':
+          description: Geçersiz kimlik bilgileri
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Sunucu hatası
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/auth/refresh:
+    post:
+      summary: Token yenileme
+      tags: [Authentication]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - refreshToken
+              properties:
+                refreshToken:
+                  type: string
+                  description: Yenileme token'ı
+      responses:
+        '200':
+          description: Token başarıyla yenilendi
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  accessToken:
+                    type: string
+                    description: Yeni erişim token'ı
+        '400':
+          description: Refresh token gerekli
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Geçersiz refresh token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Sunucu hatası
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/auth/logout:
+    post:
+      summary: Kullanıcı çıkışı
+      tags: [Authentication]
+      responses:
+        '200':
+          description: Çıkış başarılı
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Logout successful
+        '500':
+          description: Sunucu hatası
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/auth/forgot-password:
+    post:
+      summary: Şifre sıfırlama talebi
+      tags: [Authentication]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+              properties:
+                email:
+                  type: string
+                  format: email
+                  description: E-posta adresi
+      responses:
+        '200':
+          description: Şifre sıfırlama linki gönderildi
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: If that email exists, we sent a reset link
+        '500':
+          description: Sunucu hatası
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/auth/reset-password:
+    post:
+      summary: Şifre sıfırlama
+      tags: [Authentication]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - token
+                - password
+              properties:
+                token:
+                  type: string
+                  description: Şifre sıfırlama token'ı
+                password:
+                  type: string
+                  minLength: 6
+                  description: Yeni şifre
+      responses:
+        '200':
+          description: Şifre başarıyla sıfırlandı
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Password has been reset
+        '400':
+          description: Token geçersiz veya süresi dolmuş
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Sunucu hatası
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+    User:
+      type: object
+      required:
+        - name
+        - email
+        - password
+      properties:
+        id:
+          type: string
+          description: Kullanıcı ID'si
+        name:
+          type: string
+          description: Kullanıcı adı
+        email:
+          type: string
+          format: email
+          description: E-posta adresi
+        role:
+          type: string
+          enum: [freelancer, employer, admin]
+          description: Kullanıcı rolü
+
+    RegisterRequest:
+      type: object
+      required:
+        - name
+        - email
+        - password
+      properties:
+        name:
+          type: string
+          description: Kullanıcı adı
+        email:
+          type: string
+          format: email
+          description: E-posta adresi
+        password:
+          type: string
+          minLength: 6
+          description: Şifre
+        role:
+          type: string
+          enum: [freelancer, employer]
+          default: freelancer
+          description: Kullanıcı rolü
+
+    LoginRequest:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+          description: E-posta adresi
+        password:
+          type: string
+          description: Şifre
+
+    AuthResponse:
+      type: object
+      properties:
+        message:
+          type: string
+          description: İşlem mesajı
+        user:
+          $ref: '#/components/schemas/User'
+        accessToken:
+          type: string
+          description: Erişim token'ı
+        refreshToken:
+          type: string
+          description: Yenileme token'ı
+
+    ErrorResponse:
+      type: object
+      properties:
+        message:
+          type: string
+          description: Hata mesajı
+        error:
+          type: string
+          description: Detaylı hata bilgisi

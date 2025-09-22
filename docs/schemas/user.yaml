@@ -1,0 +1,265 @@
+paths:
+  /api/users/profile:
+    get:
+      summary: Kendi profilini görüntüleme
+      tags: [Users]
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Profil bilgileri başarıyla getirildi
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfile'
+        '401':
+          description: Yetkilendirme hatası
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Kullanıcı bulunamadı
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Sunucu hatası
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    put:
+      summary: Profil güncelleme
+      tags: [Users]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateProfileRequest'
+      responses:
+        '200':
+          description: Profil başarıyla güncellendi
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfile'
+        '401':
+          description: Yetkilendirme hatası
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Sunucu hatası
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/users/password:
+    put:
+      summary: Şifre değiştirme
+      tags: [Users]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangePasswordRequest'
+      responses:
+        '200':
+          description: Şifre başarıyla değiştirildi
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Password changed successfully
+        '400':
+          description: Mevcut şifre yanlış
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Yetkilendirme hatası
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Kullanıcı bulunamadı
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Sunucu hatası
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/users/{id}:
+    get:
+      summary: Kullanıcı detayı görüntüleme
+      tags: [Users]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+          description: Kullanıcı ID'si
+      responses:
+        '200':
+          description: Kullanıcı bilgileri başarıyla getirildi
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicUserProfile'
+        '401':
+          description: Yetkilendirme hatası
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Kullanıcı bulunamadı
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Sunucu hatası
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+    UserProfile:
+      type: object
+      properties:
+        _id:
+          type: string
+          description: Kullanıcı ID'si
+        name:
+          type: string
+          description: Kullanıcı adı
+        email:
+          type: string
+          format: email
+          description: E-posta adresi
+        role:
+          type: string
+          enum: [freelancer, employer, admin]
+          description: Kullanıcı rolü
+        bio:
+          type: string
+          description: Kullanıcı hakkında
+        skills:
+          type: array
+          items:
+            type: string
+          description: Yetenekler
+        company:
+          type: string
+          description: Şirket adı
+        phone:
+          type: string
+          description: Telefon numarası
+        location:
+          type: string
+          description: Konum
+        createdAt:
+          type: string
+          format: date-time
+          description: Oluşturulma tarihi
+        updatedAt:
+          type: string
+          format: date-time
+          description: Güncellenme tarihi
+
+    PublicUserProfile:
+      type: object
+      properties:
+        _id:
+          type: string
+          description: Kullanıcı ID'si
+        name:
+          type: string
+          description: Kullanıcı adı
+        role:
+          type: string
+          enum: [freelancer, employer, admin]
+          description: Kullanıcı rolü
+        bio:
+          type: string
+          description: Kullanıcı hakkında
+        skills:
+          type: array
+          items:
+            type: string
+          description: Yetenekler
+        company:
+          type: string
+          description: Şirket adı
+        location:
+          type: string
+          description: Konum
+        createdAt:
+          type: string
+          format: date-time
+          description: Oluşturulma tarihi
+
+    UpdateProfileRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          description: Kullanıcı adı
+        bio:
+          type: string
+          description: Kullanıcı hakkında
+        skills:
+          type: array
+          items:
+            type: string
+          description: Yetenekler
+        company:
+          type: string
+          description: Şirket adı
+        phone:
+          type: string
+          description: Telefon numarası
+        location:
+          type: string
+          description: Konum
+
+    ChangePasswordRequest:
+      type: object
+      required:
+        - currentPassword
+        - newPassword
+      properties:
+        currentPassword:
+          type: string
+          description: Mevcut şifre
+        newPassword:
+          type: string
+          minLength: 6
+          description: Yeni şifre

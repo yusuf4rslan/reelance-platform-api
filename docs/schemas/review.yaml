@@ -1,0 +1,247 @@
+paths:
+  /api/reviews:
+    post:
+      summary: Değerlendirme ekleme
+      tags: [Reviews]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateReviewRequest'
+      responses:
+        '201':
+          description: Değerlendirme başarıyla eklendi
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Review'
+        '400':
+          description: Geçersiz veri
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Yetkilendirme hatası
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Sunucu hatası
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/reviews/user/{userId}:
+    get:
+      summary: Kullanıcı değerlendirmeleri
+      tags: [Reviews]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: userId
+          required: true
+          schema:
+            type: string
+          description: Kullanıcı ID'si
+      responses:
+        '200':
+          description: Değerlendirmeler başarıyla getirildi
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Review'
+        '401':
+          description: Yetkilendirme hatası
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Sunucu hatası
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/reviews/{id}:
+    put:
+      summary: Değerlendirme güncelleme
+      tags: [Reviews]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+          description: Değerlendirme ID'si
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateReviewRequest'
+      responses:
+        '200':
+          description: Değerlendirme başarıyla güncellendi
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Review'
+        '400':
+          description: Geçersiz veri
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Sadece değerlendirme sahibi güncelleyebilir
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Değerlendirme bulunamadı
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Yetkilendirme hatası
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Sunucu hatası
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    delete:
+      summary: Değerlendirme silme
+      tags: [Reviews]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+          description: Değerlendirme ID'si
+      responses:
+        '200':
+          description: Değerlendirme başarıyla silindi
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Review deleted successfully
+        '403':
+          description: Sadece değerlendirme sahibi silebilir
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Değerlendirme bulunamadı
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Yetkilendirme hatası
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Sunucu hatası
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+    Review:
+      type: object
+      properties:
+        _id:
+          type: string
+          description: Değerlendirme ID'si
+        reviewer:
+          type: string
+          description: Değerlendiren kullanıcı ID'si
+        reviewee:
+          type: string
+          description: Değerlendirilen kullanıcı ID'si
+        project:
+          type: string
+          description: Proje ID'si
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+          description: Değerlendirme puanı (1-5)
+        comment:
+          type: string
+          description: Değerlendirme yorumu
+        createdAt:
+          type: string
+          format: date-time
+          description: Oluşturulma tarihi
+        updatedAt:
+          type: string
+          format: date-time
+          description: Güncellenme tarihi
+
+    CreateReviewRequest:
+      type: object
+      required:
+        - reviewee
+        - project
+        - rating
+        - comment
+      properties:
+        reviewee:
+          type: string
+          description: Değerlendirilen kullanıcı ID'si
+        project:
+          type: string
+          description: Proje ID'si
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+          description: Değerlendirme puanı (1-5)
+        comment:
+          type: string
+          description: Değerlendirme yorumu
+
+    UpdateReviewRequest:
+      type: object
+      properties:
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+          description: Değerlendirme puanı (1-5)
+        comment:
+          type: string
+          description: Değerlendirme yorumu

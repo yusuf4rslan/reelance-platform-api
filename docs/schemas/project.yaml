@@ -1,0 +1,420 @@
+paths:
+  /api/projects:
+    get:
+      summary: Proje listeleme
+      tags: [Projects]
+      parameters:
+        - in: query
+          name: category
+          schema:
+            type: string
+          description: Proje kategorisi
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [open, in_progress, completed, cancelled]
+          description: Proje durumu
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 1
+          description: Sayfa numarası
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 10
+          description: Sayfa başına proje sayısı
+      responses:
+        '200':
+          description: Projeler başarıyla getirildi
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectListResponse'
+        '500':
+          description: Sunucu hatası
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    post:
+      summary: Proje oluşturma
+      tags: [Projects]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateProjectRequest'
+      responses:
+        '201':
+          description: Proje başarıyla oluşturuldu
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Project'
+        '403':
+          description: Sadece employer'lar proje oluşturabilir
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Yetkilendirme hatası
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Sunucu hatası
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/projects/{id}:
+    get:
+      summary: Proje detayı
+      tags: [Projects]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+          description: Proje ID'si
+      responses:
+        '200':
+          description: Proje detayları başarıyla getirildi
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Project'
+        '404':
+          description: Proje bulunamadı
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Sunucu hatası
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    put:
+      summary: Proje güncelleme
+      tags: [Projects]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+          description: Proje ID'si
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateProjectRequest'
+      responses:
+        '200':
+          description: Proje başarıyla güncellendi
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Project'
+        '403':
+          description: Sadece proje sahibi güncelleyebilir
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Proje bulunamadı
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Yetkilendirme hatası
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Sunucu hatası
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    delete:
+      summary: Proje silme
+      tags: [Projects]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+          description: Proje ID'si
+      responses:
+        '200':
+          description: Proje başarıyla silindi
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Project deleted successfully
+        '403':
+          description: Sadece proje sahibi silebilir
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Proje bulunamadı
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Yetkilendirme hatası
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Sunucu hatası
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/projects/{id}/bids:
+    get:
+      summary: Proje tekliflerini görüntüleme
+      tags: [Projects]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+          description: Proje ID'si
+      responses:
+        '200':
+          description: Proje teklifleri başarıyla getirildi
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Bid'
+        '404':
+          description: Proje bulunamadı
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Yetkilendirme hatası
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Sunucu hatası
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+    Project:
+      type: object
+      properties:
+        _id:
+          type: string
+          description: Proje ID'si
+        title:
+          type: string
+          description: Proje başlığı
+        description:
+          type: string
+          description: Proje açıklaması
+        budget:
+          type: number
+          description: Proje bütçesi
+        deadline:
+          type: string
+          format: date
+          description: Proje teslim tarihi
+        category:
+          type: string
+          description: Proje kategorisi
+        requiredSkills:
+          type: array
+          items:
+            type: string
+          description: Gerekli yetenekler
+        status:
+          type: string
+          enum: [open, in_progress, completed, cancelled]
+          description: Proje durumu
+        employer:
+          type: object
+          properties:
+            _id:
+              type: string
+            name:
+              type: string
+            company:
+              type: string
+          description: İşveren bilgileri
+        assignedFreelancer:
+          type: object
+          properties:
+            _id:
+              type: string
+            name:
+              type: string
+          description: Atanmış freelancer bilgileri
+        createdAt:
+          type: string
+          format: date-time
+          description: Oluşturulma tarihi
+        updatedAt:
+          type: string
+          format: date-time
+          description: Güncellenme tarihi
+
+    ProjectListResponse:
+      type: object
+      properties:
+        projects:
+          type: array
+          items:
+            $ref: '#/components/schemas/Project'
+        totalPages:
+          type: integer
+          description: Toplam sayfa sayısı
+        currentPage:
+          type: integer
+          description: Mevcut sayfa
+        total:
+          type: integer
+          description: Toplam proje sayısı
+
+    CreateProjectRequest:
+      type: object
+      required:
+        - title
+        - description
+        - budget
+        - deadline
+        - category
+      properties:
+        title:
+          type: string
+          description: Proje başlığı
+        description:
+          type: string
+          description: Proje açıklaması
+        budget:
+          type: number
+          minimum: 0
+          description: Proje bütçesi
+        deadline:
+          type: string
+          format: date
+          description: Proje teslim tarihi
+        category:
+          type: string
+          description: Proje kategorisi
+        requiredSkills:
+          type: array
+          items:
+            type: string
+          description: Gerekli yetenekler
+
+    UpdateProjectRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          description: Proje başlığı
+        description:
+          type: string
+          description: Proje açıklaması
+        budget:
+          type: number
+          minimum: 0
+          description: Proje bütçesi
+        deadline:
+          type: string
+          format: date
+          description: Proje teslim tarihi
+        category:
+          type: string
+          description: Proje kategorisi
+        requiredSkills:
+          type: array
+          items:
+            type: string
+          description: Gerekli yetenekler
+        status:
+          type: string
+          enum: [open, in_progress, completed, cancelled]
+          description: Proje durumu
+
+    Bid:
+      type: object
+      properties:
+        _id:
+          type: string
+          description: Teklif ID'si
+        project:
+          type: string
+          description: Proje ID'si
+        freelancer:
+          type: object
+          properties:
+            _id:
+              type: string
+            name:
+              type: string
+          description: Freelancer bilgileri
+        amount:
+          type: number
+          description: Teklif miktarı
+        message:
+          type: string
+          description: Teklif mesajı
+        status:
+          type: string
+          enum: [pending, accepted, rejected]
+          description: Teklif durumu
+        createdAt:
+          type: string
+          format: date-time
+          description: Oluşturulma tarihi
